@@ -472,6 +472,11 @@ class SessionRecorder:
             self._asc.on_message_received(msg)
             self.frames += 1
 
+    def request_sync(self):
+        """Bir sonraki yazma turunda (en geç ``FLUSH_EVERY_S`` sonra) ``fsync`` yapılmasını ister: bağlantı koptu gibi
+        riskli anlarda veri diske hemen zorlansın (5 sn'lik düzenli aralığı beklemeden). İş parçacığından bağımsız çağrılır."""
+        self._last_sync = 0.0
+
     def _flush(self, sync: bool = False):
         """Tamponları işletim sistemine verir; ``sync=True``: ayrıca ``fsync`` ile diske zorlar (PC elektriği kesilirse
         işletim sistemi önbelleğindeki veri kaybolmasın). Dosya sistemi desteklemiyorsa fsync hatası yutulur."""

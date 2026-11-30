@@ -38,7 +38,7 @@ def test_no_english_ui_labels_in_main_window_and_tool_pages(qapp):
         assert not bad, f"İngilizce etiketler kalmış: {bad}"
         rb = w.modas_ribbon
         assert [rb.tabs.tabText(i) for i in range(rb.tabs.count())] == ["Başlat", "Etiket", "Çalışma Sayfaları", "Araçlar", "Pencereler"]
-        assert list(w._tool_pages) == ["Test Tezgâhı", "CAN İzleme", "Kalibrasyon Araçları", "Kontrol Paneli", "Tanılama"]
+        assert list(w._tool_pages) == ["Test Seansı", "CAN İzleme", "Tanılama"]
         assert re.search(r"[İıŞşĞğÇçÖöÜü]", rb.buttons["ecu"].text())              # ECU durum düğmesi Türkçe (ÇEVRİMDIŞI)
     finally:
         w.close()

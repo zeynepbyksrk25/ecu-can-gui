@@ -641,7 +641,7 @@ class ModasWorkspace(QWidget):
 
     def _sync_hub(self):
         """Hub yalnızca osiloskopta kullanılan sinyalleri saklar (bellek / CPU)."""
-        self.hub.set_active([s for w in self.scope_windows() for s in w.signals()])
+        self.hub.set_active([s for w in [*self.scope_windows(), *getattr(self, 'extra_scopes', [])] for s in w.signals()])
 
     def push_sample(self, label: str, value):
         """Ölçüm turu bir etiketin değerini osiloskop deposuna verir (kullanılmıyorsa hub yok sayar)."""

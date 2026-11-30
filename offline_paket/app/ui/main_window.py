@@ -50,6 +50,7 @@ from app.ui.mainwin.modas import ModasMixin
 from app.ui.mainwin.modas_tools import ModasToolsMixin
 from app.ui.mainwin.panel import PanelMixin
 from app.ui.mainwin.profiles import ProfilesMixin
+from app.ui.mainwin.seans import SeansMixin
 from app.ui.mainwin.recording import RecordingMixin
 from app.ui.mainwin.status import StatusMixin
 from app.ui.modas.pages import PageModel
@@ -85,7 +86,7 @@ class _ToolWindow(QWidget):
 
 
 class MainWindow(ConnectionMixin, CalibrationMixin, DashboardMixin, PanelMixin, ProfilesMixin, ExportMixin, ModasMixin,
-                 ModasToolsMixin, RecordingMixin, StatusMixin, QMainWindow):
+                 ModasToolsMixin, RecordingMixin, StatusMixin, SeansMixin, QMainWindow):
     """Ana pencere: pencere çatısı, sayfalar, sinyal bağlantıları ve kapanış. İş mantığı alanlara bölünmüş
     parçalardadır (bkz. ``app/ui/mainwin``): bağlantı, CCP/kalibrasyon, Ana Sayfa, Kontrol Paneli, profiller."""
 
@@ -166,21 +167,22 @@ class MainWindow(ConnectionMixin, CalibrationMixin, DashboardMixin, PanelMixin, 
 
         # Tek ana pencere = Modas (ribbon + worksheet'ler). Diğer eski sayfalar ARAÇ PENCERELERİ olarak (Tools sekmesi)
         # ayrı, bağımsız pencerelerde açılır; sayfa yığını / üst sayfa sekmeleri yoktur.
-        self._nav_pages = [
-            ("📑", "Çalışma Sayfaları", self.modas_tab),
-            ("🧪", "Test Tezgâhı", self.dashboard_tab),
-            ("📶", "CAN İzleme", self.can_monitor_tab),
-            ("⚙", "Kalibrasyon Araçları", self.kalibrasyon_tab),
-            ("🎛", "Kontrol Paneli", self.control_panel_tab),
-            ("🛡", "Tanılama", self.tanilama_tab),
-        ]
-        self._tool_pages = {label: page for _i, label, page in self._nav_pages[1:]}
-        self._tool_windows: dict = {}
-        self._cap_form_widths([p for _i, _l, p in self._nav_pages
-                               if p not in (self.modas_tab, self.dashboard_tab, self.control_panel_tab)])
         self._page_scrolls: dict[QWidget, QScrollArea] = {}
         # Koyu temaya geçirilmiş sayfalar (koyu gövdeye sarılır); diğerleri henüz açık temada.
         self._dark_pages = {self.tanilama_tab, self.session_tab, self.kalibrasyon_tab, self.control_panel_tab}
+        self._build_seans()
+        self._nav_pages = [
+            ("📑", "Çalışma Sayfaları", self.modas_tab),
+            ("🧪", "Test Seansı", self.seans_tab),
+            ("📶", "CAN İzleme", self.can_monitor_tab),
+            ("🛡", "Tanılama", self.tanilama_tab),
+        ]
+        self._tool_pages = {label: page for _i, label, page in self._nav_pages[1:]}
+        # Eski sayfa adları artık Test Seansı'nın bölmeleridir (eski kısayollar/çağrılar çalışmaya devam eder).
+        self._tool_aliases = {"Test Tezgâhı": "Test Seansı", "Kontrol Paneli": "Test Seansı",
+                              "Kalibrasyon Araçları": "Test Seansı"}
+        self._tool_windows: dict = {}
+        self._cap_form_widths([self.can_monitor_tab, self.tanilama_tab, self.kalibrasyon_tab])
         self._build_ui_chrome()
 
         self.dashboard_tab.set_config(self.dashboard_config_store.load())
@@ -302,6 +304,9 @@ class MainWindow(ConnectionMixin, CalibrationMixin, DashboardMixin, PanelMixin, 
     def open_tool(self, label_or_page) -> QWidget | None:
         """Araç penceresini (Test Bench, CAN Trace, Calibration Tools …) açar / öne getirir. Pencere ilk açılışta kurulur;
         sayfa widget'ı arka planda her zaman canlıdır (CAN/CCP besleme kodu bundan etkilenmez)."""
+        label_or_page = self._tool_aliases.get(label_or_page, label_or_page) if isinstance(label_or_page, str) else label_or_page
+        if label_or_page in (self.dashboard_tab, self.control_panel_tab, self.kalibrasyon_tab):
+            label_or_page = self.seans_tab
         page = self._tool_pages.get(label_or_page, label_or_page)
         if page is self.modas_tab or page not in self._tool_pages.values():
             self.activateWindow()
@@ -310,7 +315,10 @@ class MainWindow(ConnectionMixin, CalibrationMixin, DashboardMixin, PanelMixin, 
         win = self._tool_windows.get(page)
         if win is None:
             label = next(l for l, p in self._tool_pages.items() if p is page)
-            win = _ToolWindow(label, self._make_scrollable_page(page), self)
+            body = page if page is self.seans_tab else self._make_scrollable_page(page)
+            win = _ToolWindow(label, body, self)
+            if page is self.seans_tab:
+                win.resize(1500, 920)
             self._tool_windows[page] = win
         win.show()
         win.raise_()

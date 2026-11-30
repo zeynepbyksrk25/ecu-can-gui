@@ -208,6 +208,10 @@ class ConnectionMixin:
             f"CAN BAĞLANTISI KOPTU ({elapsed:.1f} sn boyunca adaptör yanıt vermedi): {reason}. "
             "Otomatik yeniden bağlanma deneniyor."
         )
+        rec = getattr(self, "session_recorder", None)
+        if rec is not None and rec.is_active:
+            rec.request_sync()                       # kayıt SÜRER; o ana kadarki veri hemen diske zorlanır
+            self._log_event("OTURUM", "Bağlantı koptu: kayıt sürüyor, veri diske yazıldı; bağlantı gelince aynı dosyada devam eder")
         self._conn_state.update(connected=False, lost=True, version="—")
         self._update_connection_display(health_message=lost_text)
         self._show_loss_box(reason)

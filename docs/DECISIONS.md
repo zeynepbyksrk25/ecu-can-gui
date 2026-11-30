@@ -35,3 +35,8 @@ Soru sorulmadan alınan her karar: tarih/aşama – karar – gerekçe – alter
 - Karar: modelde değişiklik istenmediği için UDP parametre paketi (tür 4) yerine MATLAB Engine ile workspace'e doğrudan yazılır; liste .m dosyasından MATLAB'a çalıştırtılarak (regex ayrıştırma değil) alınır — harita/eğri biçimleri dahil tek doğru kaynak MATLAB'ın kendisi.
 - Karar: Kalibrasyon ekranı A2L özeti beklediği için nesnelerden sentetik `A2LSummary` üretildi (FIX_AXIS eksen = breakpoint; ikinci kalibrasyon altyapısı kurulmadı). GUI: axes[0]=sütun=Breakpoints{2}, axes[1]=satır=Breakpoints{1}.
 - Karar: StorageClass `Auto` = çalışırken yazılamaz (güvenli varsayım). Açık oturuma bağlanırken kullanıcının MATLAB'ı `quit` edilmez.
+
+## SEANS: Tek ekran, mevcut widget'ların yeniden konumlandırılması (2026-11-30)
+- Karar: Test Tezgâhı/Kontrol Paneli/Kalibrasyon ayrı pencereler yerine "Test Seansı" penceresinde birleştirildi; ikinci bir kopya/altyapı kurulmadı (aynı widget nesneleri). Gerekçe: kullanıcı akışı (bağlan→kayıt→motor→kalibrasyon→durdur→kayıt bitir) tek ekranda; kopyalama durum çakışması yaratırdı.
+- Karar: Gösterge min. genişliği ~1100 px olduğundan düzen: sol sütun [gösterge / Kontrol|Kalibrasyon sekmeleri], sağ sütun tam boy trend. Kontrol ve Kalibrasyon sekmeli (kalibrasyon adımı sekmeyi öne getirir).
+- Karar: Kopmada kayıt kapatılmaz (veri kaybı riski); fsync istenir, olay işaretlenir, yeniden bağlanınca aynı dosyada sürer.

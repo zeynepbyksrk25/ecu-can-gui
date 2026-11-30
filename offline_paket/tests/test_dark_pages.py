@@ -17,7 +17,7 @@ def test_dark_wrapper_keeps_page_aliases_and_navigation(qapp):
     scroll = w._page_scrolls[w.kalibrasyon_tab]
     body = scroll.widget()
     assert body.objectName() == "darkBody" and body.inner is w.kalibrasyon_tab
-    assert w.kalibrasyon_tab.window() is w._tool_windows[w.kalibrasyon_tab]
+    assert w.kalibrasyon_tab.window() is w._tool_windows[w.seans_tab]
     # A2L'nin görünür sekmesi yok (Project Manager + Variable list); Calibration Tools yalnız CCP ve Geçmiş
     tabs = w.kalibrasyon_tab.inner_tabs
     assert [tabs.tabText(i) for i in range(tabs.count())] == ["CCP", "Geçmiş"]
@@ -104,7 +104,7 @@ def test_analysis_page_removed_scope_replaces_workspace():
     from app.ui.main_window import MainWindow
     w = MainWindow()
     assert "Analiz" not in w._tool_pages and "Analysis" not in w._tool_pages and list(w._tool_pages) == [
-        "Test Tezgâhı", "CAN İzleme", "Kalibrasyon Araçları", "Kontrol Paneli", "Tanılama"]
+        "Test Seansı", "CAN İzleme", "Tanılama"]
     for gone in ("analiz_tab", "workspace_tab", "performance_tab", "graph_tab"):
         assert not hasattr(w, gone)
     assert w.signal_feed.hub is w.modas_tab.hub                    # Scope'ların ortak deposu

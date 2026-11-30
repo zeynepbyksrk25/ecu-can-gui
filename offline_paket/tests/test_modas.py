@@ -360,14 +360,14 @@ def test_chrome_is_a_ribbon_with_modas_tabs_and_estop_always_visible(qapp):
 def test_tools_tab_opens_tool_windows_and_keeps_old_pages_reachable(qapp):
     from app.ui.main_window import MainWindow
     w = MainWindow()
-    assert [l for _i, l, _p in w._nav_pages] == ["Çalışma Sayfaları", "Test Tezgâhı", "CAN İzleme", "Kalibrasyon Araçları",
-                                                  "Kontrol Paneli", "Tanılama"]
+    assert [l for _i, l, _p in w._nav_pages] == ["Çalışma Sayfaları", "Test Seansı", "CAN İzleme", "Tanılama"]
     rb = w.modas_ribbon
-    rb.buttons["page_3"].click()
-    win = w._tool_windows[w.kalibrasyon_tab]
+    rb.buttons["page_1"].click()                                       # Test Seansı: göstergeler + trend + kontrol + kalibrasyon
+    win = w._tool_windows[w.seans_tab]
     assert win.isVisible() and w.kalibrasyon_tab.window() is win and win is not w
     w._open_connection_page()
     assert w._tool_windows[w.can_monitor_tab].isVisible()
+    assert w.dashboard_tab.window() is win and w.control_panel_tab.window() is win
     win.close()                                                        # kapatma gizler, sayfa arka planda canlı kalır
     assert not win.isVisible() and w.kalibrasyon_tab.window() is win
     w.close()
